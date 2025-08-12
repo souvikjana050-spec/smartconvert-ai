@@ -1,0 +1,130 @@
+// app.js - SmartConvert AI PWA logic
+
+// Tabs
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.getAttribute('data-tab');
+    document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+    document.getElementById(tab).classList.remove('hidden');
+  });
+});
+
+// Install prompt
+let deferredPrompt;
+const installBtn = document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.style.display = 'inline-block';
+});
+installBtn.addEventListener('click', async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const choice = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    installBtn.style.display = 'none';
+  } else {
+    alert('Install is available from browser menu (Add to Home screen)');
+  }
+});
+
+// Unit converter
+const unitConvertBtn = document.getElementById('unitConvert');
+unitConvertBtn.addEventListener('click', () => {
+  const v = parseFloat(document.getElementById('unitValue').value || 0);
+  const from = document.getElementById('unitFrom').value;
+  const to = document.getElementById('unitTo').value;
+  let meters = v * (from === 'km' ? 1000 : from === 'mi' ? 1609.344 : 1);
+  let out = (to === 'km' ? meters / 1000 : to === 'mi' ? meters / 1609.344 : meters);
+  document.getElementById('unitResult').textContent = `${v} ${from} = ${round(out)} ${to}`;
+});
+function round(n) { return Math.round(n * 100) / 100; }
+
+// Currency converter
+document.getElementById('curConvert').addEventListener('click', async () => {
+  const amt = parseFloat(document.getElementById('curAmount').value || 0);
+  const from = document.getElementById('curFrom').value.toUpperCase();
+  const to = document.getElementById('curTo').value.toUpperCase();
+  const outEl = document.getElementById('curResult');
+  outEl.textContent = 'Fetching...';
+  try {
+    const res = await fetch(`https://api.exchangerate.host/convert?from=${from}&to=${to}&amount=${amt}`);
+    const data = await res.json();
+    if (data && data.result != null) {
+      outEl.textContent = `${amt} ${from} = ${round(data.result)} ${to}`;
+    } else outEl.textContent = 'Conversion failed. Try codes like USD, INR';
+  } catch (e) {
+    outEl.textContent = 'Network error. Check your internet.';
+  }
+});
+
+// Image conversion (client-side)
+const imgInput = document.getElementById('imgInput');
+const imgConvertBtn = document.getElementById('imgConvertBtn');
+const imgOutput = document.getElementById('imgOutput');
+imgConvertBtn.addEventListener('click', () => {
+  const file = imgInput.files[0];
+  if (!file) { alert('Choose an image first'); return; }
+  const fmt = document.getElementById('imgFormat').value;
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    const img = new Image();
+    img.onload = function () {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width; canvas.height = img.height;
+      const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0);
+      canvas.toBlob(function (blob) {
+        const url = URL.createObjectURL(blob);
+        imgOutput.innerHTML = `<a href="${url}" download="converted.${fmt.includes('png') ? 'png' : 'jpg'}">Download converted image</a>`;
+      }, fmt, 0.95);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+// Images -> PDF (uses jsPDF)
+document.getElementById('imgToPdfBtn').addEventListener('click', async () => {
+  const file = imgInput.files[0];
+  if (!file) { alert('Choose an image first'); return; }
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    const imgData = e.target.result;
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF();
+    pdf.addImage(imgData, 'JPEG', 10, 10, 180, 0);
+    const blob = pdf.output('blob');
+    const url = URL.createObjectURL(blob);
+    document.getElementById('imgOutput').innerHTML = `<a href="${url}" download="images.pdf">Download PDF</a>`;
+  };
+  reader.readAsDataURL(file);
+});
+
+// PDF -> Image (first page only) using PDF.js if available (fallback simple message)
+document.getElementById('pdfToImgBtn').addEventListener('click', async () => {
+  const file = document.getElementById('pdfInput').files[0];
+  const out = document.getElementById('pdfOutput');
+  if (!file) { alert('Choose a PDF file first'); return; }
+  out.textContent = 'Converting...';
+  // Simple fallback: tell user this requires server for full conversion
+  out.innerHTML = 'Client-side PDF → Image is limited. For multiple pages use a server or desktop tool.';
+});
+
+// Text tools
+const textInput = document.getElementById('textInput');
+document.getElementById('upperBtn').addEventListener('click', () => {
+  const t = textInput.value; const out = t.toUpperCase(); textInput.value = out; document.getElementById('textResult').textContent = 'Converted to UPPERCASE';
+});
+document.getElementById('lowerBtn').addEventListener('click', () => { const t = textInput.value; textInput.value = t.toLowerCase(); document.getElementById('textResult').textContent = 'Converted to lowercase'; });
+document.getElementById('trimBtn').addEventListener('click', () => { const t = textInput.value; textInput.value = t.replace(/\s+/g, ' ').trim(); document.getElementById('textResult').textContent = 'Extra spaces removed'; });
+document.getElementById('copyTextBtn').addEventListener('click', () => { navigator.clipboard.writeText(textInput.value); alert('Copied text'); });
+
+// Simple offline notice
+if (!navigator.onLine) console.log('Offline: unit & text tools work without internet');
+
+// Service worker registration
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('service-worker.js').then(() => console.log('SW registered'));
+}

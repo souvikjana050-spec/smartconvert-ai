@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SmartConvert AI — PWA</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#06b6d4"/>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="branding">
+      <img src="icon-192.png" alt="logo" class="logo"/>
+      <div>
+        <h1>SmartConvert AI</h1>
+        <p class="tag">Unit • Currency • File • Text — installable PWA</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="installBtn" class="btn">Install App</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="ad ad-top">
+      <!-- Paste your AdSense code here -->
+      <p>Ad Space — paste AdSense code here</p>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="unit">Unit Convert</button>
+      <button class="tab" data-tab="currency">Currency</button>
+      <button class="tab" data-tab="file">File Convert</button>
+      <button class="tab" data-tab="text">Text Tools</button>
+    </nav>
+
+    <section id="unit" class="panel">
+      <h2>Unit Converter</h2>
+      <div class="row">
+        <input id="unitValue" placeholder="e.g., 5" type="number"/>
+        <select id="unitFrom">
+          <option value="mi">miles</option>
+          <option value="km">kilometers</option>
+          <option value="m">meters</option>
+        </select>
+        <select id="unitTo">
+          <option value="km">kilometers</option>
+          <option value="mi">miles</option>
+          <option value="m">meters</option>
+        </select>
+        <button class="btn" id="unitConvert">Convert</button>
+      </div>
+      <div id="unitResult" class="result"></div>
+    </section>
+
+    <section id="currency" class="panel hidden">
+      <h2>Currency Converter</h2>
+      <div class="row">
+        <input id="curAmount" placeholder="Amount" type="number" value="100"/>
+        <input id="curFrom" placeholder="From (USD / INR)" value="USD"/>
+        <input id="curTo" placeholder="To (INR / EUR)" value="INR"/>
+        <button class="btn" id="curConvert">Convert</button>
+      </div>
+      <div id="curResult" class="result">Uses exchangerate.host (no API key)</div>
+    </section>
+
+    <section id="file" class="panel hidden">
+      <h2>File Converter</h2>
+      <div class="card">
+        <h3>Image ↔ Image (PNG & JPEG)</h3>
+        <input type="file" id="imgInput" accept="image/*" />
+        <div class="row">
+          <select id="imgFormat">
+            <option value="image/png">PNG</option>
+            <option value="image/jpeg">JPG</option>
+          </select>
+          <button class="btn" id="imgConvertBtn">Convert</button>
+          <button class="btn" id="imgToPdfBtn">Images → PDF</button>
+        </div>
+        <div id="imgOutput" class="result"></div>
+      </div>
+      <div class="card">
+        <h3>Quick PDF → Images (single page)</h3>
+        <p>Note: client-side PDF page-to-image is limited; use server for multi-page PDFs.</p>
+        <input type="file" id="pdfInput" accept="application/pdf" />
+        <button class="btn" id="pdfToImgBtn">Convert PDF first page → Image</button>
+        <div id="pdfOutput" class="result"></div>
+      </div>
+    </section>
+
+    <section id="text" class="panel hidden">
+      <h2>Text Tools</h2>
+      <textarea id="textInput" placeholder="Paste text here..." rows="6"></textarea>
+      <div class="row">
+        <button class="btn" id="upperBtn">UPPERCASE</button>
+        <button class="btn" id="lowerBtn">lowercase</button>
+        <button class="btn" id="trimBtn">Remove extra spaces</button>
+        <button class="btn" id="copyTextBtn">Copy</button>
+      </div>
+      <div id="textResult" class="result"></div>
+    </section>
+
+    <div class="ad ad-bottom">
+      <!-- Paste your AdSense code here -->
+      <p>Ad Space — bottom banner</p>
+    </div>
+  </main>
+
+  <footer>
+    <small>SmartConvert AI PWA • Works offline for unit & text tools • Currency requires internet</small>
+  </footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

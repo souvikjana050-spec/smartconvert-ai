@@ -1,0 +1,120 @@
+:root {
+  --bg: #071023;
+  --card: #071d2a;
+  --accent: #06b6d4;
+  --text: #e6eef6;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  font-family: Inter, Arial, Helvetica, sans-serif;
+  background: linear-gradient(180deg, #041022, #071022);
+  color: var(--text);
+  margin: 0;
+}
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.branding {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+}
+.tag {
+  margin: 0;
+  color: #9fb0c2;
+  font-size: 13px;
+}
+.container {
+  padding: 14px;
+  max-width: 920px;
+  margin: 0 auto;
+}
+.ad {
+  background: rgba(255, 255, 255, 0.02);
+  padding: 10px;
+  border-radius: 8px;
+  text-align: center;
+  color: #9fb0c2;
+  margin-bottom: 12px;
+}
+.tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tab {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.tab.active {
+  background: var(--accent);
+  color: #042;
+  font-weight: 700;
+}
+.panel {
+  background: rgba(255, 255, 255, 0.02);
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 12px;
+}
+.hidden {
+  display: none;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+input,
+select,
+textarea {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  background: transparent;
+  color: var(--text);
+  min-width: 120px;
+}
+.btn {
+  background: var(--accent);
+  border: none;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #042;
+  cursor: pointer;
+  font-weight: 700;
+}
+.result {
+  margin-top: 12px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 6px;
+  color: #dffaff;
+}
+.card {
+  background: rgba(255, 255, 255, 0.01);
+  padding: 10px;
+  border-radius: 8px;
+  margin-top: 8px;
+}
+footer {
+  padding: 12px;
+  text-align: center;
+  color: #8ea7b2;
+}
